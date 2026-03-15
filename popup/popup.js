@@ -42,3 +42,21 @@ function renderSite(sitio) {
         });
     });
 }
+
+const estadoTexto = document.getElementById("estadoTexto");
+const tiempoTexto = document.getElementById("tiempoTexto");
+
+
+function actualizarTimer() {
+    chrome.runtime.sendMessage({ tipo: "obtenerEstado" }, (respuesta) => {
+        estadoTexto.textContent = respuesta.estado;
+        const minutos = Math.floor(respuesta.segundosRestantes / 60);
+        const segundos = respuesta.segundosRestantes % 60;
+        const minutosFormato = String(minutos).padStart(2, "0");
+        const segundosFormato = String(segundos).padStart(2, "0");
+        tiempoTexto.textContent = `${minutosFormato}:${segundosFormato}`;
+    });
+}
+
+actualizarTimer();
+setInterval(actualizarTimer, 1000);

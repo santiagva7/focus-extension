@@ -4,13 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="popup.css">
-    <title>Document</title>
+    <title>Focus Mode</title>
 </head>
 <body>
-    <input type="url" placeholder="Agregar página al bloqueo" id="input">
-    <button id="button">Agregar</button>
-    <p>Lista de sitios bloqueados</p>
-    <ul id="lista"></ul>
+    <div id="container">
+        <h1>Focus Mode</h1>
+        <div id="inputGroup">
+            <input type="url" placeholder="ej: youtube.com" id="input">
+            <button id="button">Agregar</button>
+        </div>
+        <p>Sitios bloqueados</p>
+        <ul id="lista"></ul>
+    </div>
     <script src="popup.js"></script>
 </body>
 </html>

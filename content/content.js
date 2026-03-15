@@ -1,18 +1,16 @@
-const BLOCKED_SITES = ["youtube.com", "instagram.com", "x.com"]
-const url = window.location.hostname;
+chrome.storage.local.get("sitios", (resultado) => {
+    const sitiosGuardados = resultado.sitios || [];
+        const url = window.location.hostname;
+        const bloqueado = sitiosGuardados.some(sitio => url.includes(sitio));
+        if (bloqueado) {
+            const overlay = document.createElement("div");
+            overlay.id = "overlayId";
 
-const bloqueado = BLOCKED_SITES.some(sitio => url.includes(sitio));
+            document.body.appendChild(overlay);
 
+            let segundos = 7;
 
-if (bloqueado){
-const overlay = document.createElement("div");
-overlay.id = "overlayId";
-
-document.body.appendChild(overlay);
-
-let segundos = 7;
-
-overlay.innerHTML = `
+            overlay.innerHTML = `
 <div id="overlayBox">
 <h1>Hola</h1>
 <h2>Seguro que necesitas entrar?</h2>
@@ -23,18 +21,19 @@ overlay.innerHTML = `
 
 
 
-const btn = document.getElementById("overlayButtonId");
-const interval = setInterval(() => {
-    segundos--;
-    btn.textContent = `Entrar de todos modos (${segundos})`
+            const btn = document.getElementById("overlayButtonId");
+            const interval = setInterval(() => {
+                segundos--;
+                btn.textContent = `Entrar de todos modos (${segundos})`
 
-    if (segundos <= 0) {
-        clearInterval(interval);
-        btn.disabled = false;
-        btn.textContent = `Entrar de todos modos`
-    }
-}, 1000);
-btn.addEventListener("click", () => {
-    overlay.remove();
+                if (segundos <= 0) {
+                    clearInterval(interval);
+                    btn.disabled = false;
+                    btn.textContent = `Entrar de todos modos`
+                }
+            }, 1000);
+            btn.addEventListener("click", () => {
+                overlay.remove();
+            })
+        }
 })
-}

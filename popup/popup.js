@@ -24,7 +24,21 @@ chrome.storage.local.get("sitios", (resultado) => {
 
 function renderSite(sitio) {
     const nuevoSitio = document.createElement("li");
-    nuevoSitio.textContent = sitio;
+    nuevoSitio.innerHTML = `
+    <span>${sitio}</span>
+    <button class="btnEliminar"> X </button>`;
     const lista = document.getElementById("lista");
     lista.appendChild(nuevoSitio);
+
+    const btnEliminar = nuevoSitio.querySelector(".btnEliminar")
+    btnEliminar.addEventListener("click", ()=>{
+        nuevoSitio.remove();
+        
+        chrome.storage.local.get("sitios", (resultado)=> {
+            const lista = resultado.sitios || [];
+            const sitioEliminar = lista.filter(nuevoSitio => nuevoSitio !== sitio);
+
+            chrome.storage.local.set({sitios: sitioEliminar});
+        });
+    });
 }

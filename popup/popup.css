@@ -137,3 +137,34 @@ div:has(#Timer) {
     border-radius: 6px;
     padding: 16px;
 }
+#btnIniciarPausa, #btnReinicio {
+    background: transparent;
+    border: 1px solid #3a3028;
+    border-radius: 6px;
+    color: #e8e0d5;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 6px 12px;
+    transition: all 0.2s;
+}
+
+#btnIniciarPausa:hover, #btnReinicio:hover {
+    border-color: #e8845a;
+    color: #e8845a;
+}
+
+div:has(#Timer) {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+div:has(#btnIniciarPausa) {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+#btnIniciarPausa {
+    flex: 1;
+}

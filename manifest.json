@@ -3,7 +3,7 @@
     "name": "focus mode",
     "version": "1.0",
     "description": "helps blocking everything that may cause distractions, setting a timer using pomodoro",
-    "permissions": ["storage", "tabs"],
+    "permissions": ["storage", "tabs", "notifications"],
     "background": {
         "service_worker": "background.js"
     },

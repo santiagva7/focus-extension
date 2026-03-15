@@ -1,4 +1,6 @@
 const btn = document.getElementById("button");
+const btnIniciarPausa = document.getElementById("btnIniciarPausa");
+const btnReinicio = document.getElementById("btnReinicio");
 
 btn.addEventListener("click", () => {
     const input = document.getElementById("input");
@@ -16,8 +18,8 @@ btn.addEventListener("click", () => {
 
 chrome.storage.local.get("sitios", (resultado) => {
     const sitiosGuardados = resultado.sitios || [];
-    sitiosGuardados.forEach((sitio) =>{
-       renderSite(sitio);
+    sitiosGuardados.forEach((sitio) => {
+        renderSite(sitio);
     })
 })
 
@@ -30,15 +32,15 @@ function renderSite(sitio) {
     const lista = document.getElementById("lista");
     lista.appendChild(nuevoSitio);
 
-    const btnEliminar = nuevoSitio.querySelector(".btnEliminar")
-    btnEliminar.addEventListener("click", ()=>{
+    const btnEliminar = nuevoSitio.querySelector(".btnEliminar");
+    btnEliminar.addEventListener("click", () => {
         nuevoSitio.remove();
-        
-        chrome.storage.local.get("sitios", (resultado)=> {
+
+        chrome.storage.local.get("sitios", (resultado) => {
             const lista = resultado.sitios || [];
             const sitioEliminar = lista.filter(nuevoSitio => nuevoSitio !== sitio);
 
-            chrome.storage.local.set({sitios: sitioEliminar});
+            chrome.storage.local.set({ sitios: sitioEliminar });
         });
     });
 }
@@ -55,8 +57,23 @@ function actualizarTimer() {
         const minutosFormato = String(minutos).padStart(2, "0");
         const segundosFormato = String(segundos).padStart(2, "0");
         tiempoTexto.textContent = `${minutosFormato}:${segundosFormato}`;
+        btnIniciarPausa.textContent = respuesta.corriendo ? "⏸" : "▶";
     });
 }
 
 actualizarTimer();
 setInterval(actualizarTimer, 1000);
+
+
+
+btnIniciarPausa.addEventListener("click", () => {
+    chrome.runtime.sendMessage({ tipo: "iniciarPausa" }, (respuesta) => {
+        btnIniciarPausa.textContent = respuesta.corriendo ? "⏸" : "▶";
+    });
+});
+
+
+btnReinicio.addEventListener("click", () => {
+    chrome.runtime.sendMessage({ tipo: "reiniciar" });
+    btnIniciarPausa.textContent = "▶";
+});

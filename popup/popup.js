@@ -6,8 +6,13 @@ btn.addEventListener("click", () => {
     const input = document.getElementById("input");
     const valor = input.value;
 
+    if (!valor) return;
+    if (!valor.includes(".") || valor.includes(" ")) return;
+     
+
     chrome.storage.local.get("sitios", (resultado) => {
         const sitiosActuales = resultado.sitios || [];
+        if (sitiosActuales.includes(valor)) return;
         sitiosActuales.push(valor);
         chrome.storage.local.set({ sitios: sitiosActuales });
         renderSite(valor);

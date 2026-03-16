@@ -1,39 +1,50 @@
-chrome.storage.local.get("sitios", (resultado) => {
-    const sitiosGuardados = resultado.sitios || [];
-        const url = window.location.hostname;
-        const bloqueado = sitiosGuardados.some(sitio => url.includes(sitio));
-        if (bloqueado) {
-            const overlay = document.createElement("div");
-            overlay.id = "overlayId";
+function verificarYBloquear() {
+    chrome.runtime.sendMessage({ tipo: "obtenerEstado" }, (respuesta) => {
+        if (!respuesta || !respuesta.corriendo) return;
 
-            document.body.appendChild(overlay);
+        chrome.storage.local.get("sitios", (resultado) => {
+            const sitios = resultado.sitios || [];
+            const url = window.location.hostname;
+            const bloqueado = sitios.some(sitio => url.includes(sitio));
 
-            let segundos = 7;
+            if (bloqueado && !document.getElementById("overlayId")) {
+                const overlay = document.createElement("div");
+                overlay.id = "overlayId";
+                document.body.appendChild(overlay);
 
-            overlay.innerHTML = `
-<div id="overlayBox">
-<h1>Hola</h1>
-<h2>Seguro que necesitas entrar?</h2>
-<h2>Estás estudiando...</h2>
-<button id="overlayButtonId" disabled> Entrar de todos modos (${segundos})
-</button>
-</div>`;
+                let segundos = 7;
 
+                overlay.innerHTML = `
+                <div id="overlayBox">
+                    <h1>Momento.</h1>
+                    <h2>¿Seguro que necesitas entrar?</h2>
+                    <h3>Estás concentrado...</h3>
+                    <button id="overlayButtonId" disabled>Entrar de todos modos (${segundos})</button>
+                </div>`;
 
+                const btn = document.getElementById("overlayButtonId");
+                const interval = setInterval(() => {
+                    segundos--;
+                    btn.textContent = `Entrar de todos modos (${segundos})`;
+                    if (segundos <= 0) {
+                        clearInterval(interval);
+                        btn.disabled = false;
+                        btn.textContent = `Entrar de todos modos`;
+                    }
+                }, 1000);
 
-            const btn = document.getElementById("overlayButtonId");
-            const interval = setInterval(() => {
-                segundos--;
-                btn.textContent = `Entrar de todos modos (${segundos})`
+                btn.addEventListener("click", () => {
+                    overlay.remove();
+                });
+            }
+        });
+    });
+}
 
-                if (segundos <= 0) {
-                    clearInterval(interval);
-                    btn.disabled = false;
-                    btn.textContent = `Entrar de todos modos`
-                }
-            }, 1000);
-            btn.addEventListener("click", () => {
-                overlay.remove();
-            })
-        }
-})
+verificarYBloquear();
+
+chrome.runtime.onMessage.addListener((mensaje) => {
+    if (mensaje.tipo === "verificarBloqueo") {
+        verificarYBloquear();
+    }
+});

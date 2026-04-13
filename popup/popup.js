@@ -53,17 +53,40 @@ function renderSite(sitio) {
 const estadoTexto = document.getElementById("estadoTexto");
 const tiempoTexto = document.getElementById("tiempoTexto");
 
+let estadoLocal = { estado: "estudio", segundosRestantes: 1500, corriendo: false };
+let ultimaActualizacion = Date.now();
 
 function actualizarTimer() {
     chrome.runtime.sendMessage({ tipo: "obtenerEstado" }, (respuesta) => {
-        estadoTexto.textContent = respuesta.estado;
-        const minutos = Math.floor(respuesta.segundosRestantes / 60);
-        const segundos = respuesta.segundosRestantes % 60;
-        const minutosFormato = String(minutos).padStart(2, "0");
-        const segundosFormato = String(segundos).padStart(2, "0");
-        tiempoTexto.textContent = `${minutosFormato}:${segundosFormato}`;
-        btnIniciarPausa.textContent = respuesta.corriendo ? "⏸" : "▶";
+        if (!respuesta) return;
+        
+        // Si el estado cambió, actualizar desde el service worker
+        if (respuesta.corriendo !== estadoLocal.corriendo || 
+            respuesta.estado !== estadoLocal.estado) {
+            estadoLocal = respuesta;
+            ultimaActualizacion = Date.now();
+        } else if (estadoLocal.corriendo) {
+            // Si sigue corriendo, calcular basándose en el tiempo local
+            const tiempoTranscurrido = Math.floor((Date.now() - ultimaActualizacion) / 1000);
+            estadoLocal.segundosRestantes = Math.max(0, respuesta.segundosRestantes - tiempoTranscurrido);
+        } else {
+            // Si está parado, sincronizar con el service worker
+            estadoLocal = respuesta;
+            ultimaActualizacion = Date.now();
+        }
+        
+        actualizarUI();
     });
+}
+
+function actualizarUI() {
+    estadoTexto.textContent = estadoLocal.estado;
+    const minutos = Math.floor(estadoLocal.segundosRestantes / 60);
+    const segundos = estadoLocal.segundosRestantes % 60;
+    const minutosFormato = String(minutos).padStart(2, "0");
+    const segundosFormato = String(segundos).padStart(2, "0");
+    tiempoTexto.textContent = `${minutosFormato}:${segundosFormato}`;
+    btnIniciarPausa.textContent = estadoLocal.corriendo ? "⏸" : "▶";
 }
 
 actualizarTimer();
